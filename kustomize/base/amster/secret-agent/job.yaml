@@ -14,7 +14,7 @@ spec:
         runAsGroup: 0
       initContainers:
       - name: amster
-        image: amster
+        image: gcr.io/forgerock-io/amster/docker-build:9.0.0-latest-postcommit
         imagePullPolicy: Always
         env:
         - name: NAMESPACE
@@ -46,7 +46,7 @@ spec:
       # to copy the exported files
       containers:
       - name: pause
-        image: amster
+        image: gcr.io/forgerock-io/amster/docker-build:9.0.0-latest-postcommit
         imagePullPolicy: Always
         args:  ["bash", "-c", "sleep ${AMSTER_DURATION:-10}"]
         envFrom:
