@@ -3,3 +3,24 @@ kind: Kustomization
 
 resources:
   - job.yaml
+
+configMapGenerator:
+  # The AM 9.0.0 CDK images no longer bake the platform OAuth2 clients
+  # (idm-admin-ui, end-user-ui, idm-provisioning, ...) into their config
+  # layer - upstream now provisions them through the amster job. Import
+  # this fork's client profile from the job instead.
+  - name: amster-files
+    files:
+      - amster-config/realms/root/OAuth2Clients/client-application.json
+      - amster-config/realms/root/OAuth2Clients/clientOIDC_0.json
+      - amster-config/realms/root/OAuth2Clients/end-user-ui.json
+      - amster-config/realms/root/OAuth2Clients/idm-admin-ui.json
+      - amster-config/realms/root/OAuth2Clients/idm-provisioning.json
+      - amster-config/realms/root/OAuth2Clients/idm-resource-server.json
+      - amster-config/realms/root/OAuth2Clients/oauth2.json
+      - amster-config/realms/root/OAuth2Clients/resource-server.json
+      - amster-config/realms/root/OAuth2Clients/smokeclient.json
+      - amster-config/realms/root/IdentityGatewayAgents/ig-agent.json
+      - amster-config/realms/root/Applications/oauth2Scopes.json
+      - amster-config/realms/root/Applications/sunAMDelegationService.json
+      - amster-config/realms/root/Applications/iPlanetAMWebAgentService.json

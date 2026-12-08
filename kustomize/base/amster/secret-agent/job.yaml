@@ -21,6 +21,30 @@ spec:
       - name: amster
         image: gcr.io/forgerock-io/amster/docker-build:9.0.0-latest-postcommit
         imagePullPolicy: Always
+        # The 9.0.0 image's entrypoint "configure" action only waits for AM
+        # to be configured and then pauses; it never imports a config dir.
+        # Run the import ourselves: wait for AM, then import the client
+        # profile mounted at /opt/amster/config (see amster-files
+        # ConfigMap in kustomization.yaml), which carries the platform
+        # OAuth2 clients the AM 9 CDK image no longer bakes in.
+        command: ["/bin/bash", "-c"]
+        args:
+          - |
+            set -e
+            ALIVE="http://am:80/am/json/health/ready"
+            echo "Waiting for AM at ${ALIVE}"
+            until curl -s -o /dev/null -w '%{http_code}' --max-time 5 "${ALIVE}" | grep -q 200; do
+              sleep 5
+            done
+            echo "AM is ready - importing /opt/amster/config"
+            cat > /tmp/import.amster <<EOF
+            connect ${OPENAM_INSTANCE} -k /var/run/secrets/amster/id_rsa
+            import-config --path /opt/amster/config --clean false
+            :exit
+            EOF
+            cd /opt/amster
+            ./amster /tmp/import.amster
+            echo "Amster import done"
         env:
         - name: NAMESPACE
           valueFrom:
@@ -50,6 +74,9 @@ spec:
           readOnly: true
         - name: export-files
           mountPath: /var/tmp/amster
+        - name: amster-files
+          mountPath: /opt/amster/config
+          readOnly: true
       restartPolicy: Never
       terminationGracePeriodSeconds: 0
       # The pause container is there to give the bin/amster command time
@@ -82,6 +109,9 @@ spec:
       - name: platform-config
         configMap:
           name: platform-config
+      - name: amster-files
+        configMap:
+          name: amster-files
       - name: export-files
         emptyDir:
           {}
