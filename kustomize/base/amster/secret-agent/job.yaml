@@ -21,6 +21,11 @@ spec:
           valueFrom:
             fieldRef:
               fieldPath: metadata.namespace
+        # amster 9.0.0 docker-build images default OPENAM_INSTANCE to
+        # http://openam:80 (upstream service name); this deployment names
+        # the AM service "am".
+        - name: OPENAM_INSTANCE
+          value: http://am:80
         envFrom:
         - configMapRef:
             name: platform-config
