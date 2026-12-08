@@ -4,6 +4,11 @@ metadata:
   name: amster
 spec:
   backoffLimit: 0
+  # The amster 9.0.0 docker-build image's entrypoint ends in an endless
+  # pause (for kubectl exec exports) after the import, so the pod never
+  # exits on its own and the job would sit Running forever. Bound it:
+  # the import itself finishes in minutes; the remainder is the pause.
+  activeDeadlineSeconds: 900
   template:
     metadata:
       labels:
